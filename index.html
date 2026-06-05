@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NSM Meeting Attendance Register</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-gradient-start: #E65100;
+            --bg-gradient-end: #BF360C;
+            --card-bg: white;
+            --text-color: #333;
+            --text-secondary: #555;
+            --border-color: #e0e0e0;
+            --input-bg: white;
+            --table-header-bg: #FFF3E0;
+            --table-header-text: #BF360C;
+            --table-border: #E65100;
+            --table-row-even: #fafafa;
+            --table-row-hover: #FFF3E0;
+            --stat-number: #E65100;
+            --btn-clear-bg: #f0f0f0;
+            --btn-clear-hover: #e0e0e0;
+            --empty-text: #999;
+            --footer-text: rgba(255, 255, 255, 0.8);
+            --shadow: rgba(0, 0, 0, 0.15);
+            --modal-overlay: rgba(0, 0, 0, 0.5);
+            --day-card-bg: #FFF8E1;
+            --day-card-border: #FFB300;
+            --day-card-text: #E65100;
+        }
+
+        [data-theme="dark"] {
+            --bg-gradient-start: #1a1a2e;
+            --bg-gradient-end: #16213e;
+            --card-bg: #1e1e2f;
+            --text-color: #e0e0e0;
+            --text-secondary: #a0a0a0;
+            --border-color: #3a3a4a;
+            --input-bg: #2a2a3a;
+            --table-header-bg: #2d1b0e;
+            --table-header-text: #ff8a50;
+            --table-row-even: #252535;
+            --table-row-hover: #2d1b0e;
+            --stat-number: #ff8a50;
+            --btn-clear-bg: #2a2a3a;
+            --btn-clear-hover: #3a3a4a;
+            --empty-text: #777;
+            --footer-text: rgba(200, 200, 200, 0.6);
+            --shadow: rgba(0, 0, 0, 0.4);
+            --modal-overlay: rgba(0, 0, 0, 0.7);
+            --day-card-bg: #2d1b0e;
+            --day-card-border: #E65100;
+            --day-card-text: #ff8a50;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+            min-height: 100vh;
+            color: var(--text-color);
+            line-height: 1.6;
+            transition: background 0.3s ease;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            padding: 20px 20px 30px;
+            position: relative;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .logo-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .logo-img {
+            width: 100px;
+            height: 100px;
+            border-radius: 20px;
+            object-fit: cover;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 4px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .header p {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .toggle-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            color: white;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .toggle-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-1px);
+        }
+
+        .admin-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .admin-badge:hover {
+            transform: translateY(-1px);
+        }
+
+        .admin-badge.locked {
+            background: rgba(255, 71, 87, 0.3);
+        }
+
+        .admin-badge.unlocked {
+            background: rgba(76, 175, 80, 0.3);
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 24px;
+            box-shadow: 0 10px 40px var(--shadow);
+            transition: background 0.3s ease;
+        }
+
+        .card h2 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--stat-number);
+        }
+
+        /* Day Selector */
+        .day-selector {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .day-selector label {
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .day-selector input[type="date"] {
+            padding: 12px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 1rem;
+            background: var(--input-bg);
+            color: var(--text-color);
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .day-selector input[type="date"]:focus {
+            outline: none;
+            border-color: #E65100;
+            box-shadow: 0 0 0 4px rgba(230, 81, 0, 0.1);
+        }
+
+        .current-day-badge {
+            background: linear-gradient(135deg, #E65100 0%, #BF360C 100%);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Day Cards Grid */
+        .days-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .day-card {
+            background: var(--day-card-bg);
+            border: 2px solid var(--day-card-border);
+            border-radius: 12px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .day-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(230, 81, 0, 0.2);
+        }
+
+        .day-card.active {
+            background: linear-gradient(135deg, #E65100 0%, #BF360C 100%);
+            border-color: #E65100;
+            color: white;
+        }
+
+        .day-card.active .day-date,
+        .day-card.active .day-count {
+            color: white;
+        }
+
+        .day-card .day-date {
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--day-card-text);
+            margin-bottom: 4px;
+        }
+
+        .day-card .day-count {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .day-card .day-delete {
+            font-size: 0.75rem;
+            color: #ff4757;
+            margin-top: 6px;
+            display: none;
+        }
+
+        .day-card.active .day-delete {
+            color: #ffccbc;
+        }
+
+        .day-card:hover .day-delete {
+            display: block;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 14px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            background: var(--input-bg);
+            color: var(--text-color);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #E65100;
+            box-shadow: 0 0 0 4px rgba(230, 81, 0, 0.1);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #E65100 0%, #BF360C 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(230, 81, 0, 0.4);
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            box-shadow: 0 10px 40px var(--shadow);
+            transition: background 0.3s ease;
+        }
+
+        .stat-number {
+            display: block;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--stat-number);
+        }
+
+        .stat-label {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .filter-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .filter-row input {
+            flex: 1;
+            min-width: 200px;
+            padding: 12px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 0.95rem;
+            background: var(--input-bg);
+            color: var(--text-color);
+        }
+
+        .btn-clear {
+            padding: 12px 24px;
+            background: var(--btn-clear-bg);
+            border: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+            color: var(--text-color);
+        }
+
+        .btn-clear:hover {
+            background: var(--btn-clear-hover);
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .export-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-export {
+            padding: 10px 18px;
+            border: 2px solid #E65100;
+            background: var(--card-bg);
+            color: #E65100;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-export:hover {
+            background: #E65100;
+            color: white;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+        }
+
+        thead {
+            background: var(--table-header-bg);
+        }
+
+        th {
+            padding: 14px 16px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--table-header-text);
+            border-bottom: 2px solid var(--table-border);
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        tbody tr:hover {
+            background: var(--table-row-hover);
+        }
+
+        tbody tr:nth-child(even) {
+            background: var(--table-row-even);
+        }
+
+        tbody tr:nth-child(even):hover {
+            background: var(--table-row-hover);
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .btn-edit {
+            padding: 6px 14px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-edit:hover {
+            background: #43a047;
+        }
+
+        .btn-delete {
+            padding: 6px 14px;
+            background: #ff4757;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-delete:hover {
+            background: #ff3344;
+        }
+
+        .btn-save {
+            padding: 6px 14px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-save:hover {
+            background: #43a047;
+        }
+
+        .btn-cancel {
+            padding: 6px 14px;
+            background: #999;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-cancel:hover {
+            background: #777;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--empty-text);
+            font-size: 1.1rem;
+            display: none;
+        }
+
+        .empty-state.show {
+            display: block;
+        }
+
+        .footer {
+            text-align: center;
+            color: var(--footer-text);
+            padding: 20px;
+            font-size: 0.9rem;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #4CAF50;
+            color: white;
+            padding: 16px 24px;
+            border-radius: 12px;
+            font-weight: 500;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            animation: slideIn 0.3s ease;
+        }
+
+        .notification.error {
+            background: #ff4757;
+        }
+
+        .notification.warning {
+            background: #ff9800;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--modal-overlay);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 32px;
+            max-width: 450px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .modal-overlay.show .modal {
+            transform: scale(1);
+        }
+
+        .modal h3 {
+            font-size: 1.3rem;
+            margin-bottom: 8px;
+            color: var(--stat-number);
+        }
+
+        .modal p {
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+        }
+
+        .modal-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 1rem;
+            margin-bottom: 16px;
+            background: var(--input-bg);
+            color: var(--text-color);
+        }
+
+        .modal-input:focus {
+            outline: none;
+            border-color: #E65100;
+            box-shadow: 0 0 0 4px rgba(230, 81, 0, 0.1);
+        }
+
+        .modal-btns {
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .modal-btn-primary {
+            background: linear-gradient(135deg, #E65100 0%, #BF360C 100%);
+            color: white;
+        }
+
+        .modal-btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(230, 81, 0, 0.3);
+        }
+
+        .modal-btn-secondary {
+            background: var(--btn-clear-bg);
+            color: var(--text-color);
+        }
+
+        .modal-btn-secondary:hover {
+            background: var(--btn-clear-hover);
+        }
+
+        .modal-btn-danger {
+            background: #ff4757;
+            color: white;
+        }
+
+        .modal-btn-danger:hover {
+            background: #ff3344;
+        }
+
+        .edit-input {
+            padding: 8px 10px;
+            border: 2px solid #E65100;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            width: 100%;
+            background: var(--input-bg);
+            color: var(--text-color);
+        }
+
+        .edit-input:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(230, 81, 0, 0.15);
+        }
+
+        .lock-hint {
+            font-size: 0.75rem;
+            color: #999;
+            text-align: center;
+            margin-top: 4px;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.6rem;
+            }
+
+            .logo-img {
+                width: 80px;
+                height: 80px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-row {
+                grid-template-columns: 1fr;
+            }
+
+            .table-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .export-buttons {
+                width: 100%;
+            }
+
+            .btn-export {
+                flex: 1;
+            }
+
+            th,
+            td {
+                padding: 10px 12px;
+                font-size: 0.85rem;
+            }
+
+            .header-top {
+                justify-content: center;
+            }
+
+            .action-btns {
+                flex-direction: column;
+            }
+
+            .modal {
+                padding: 24px;
+            }
+
+            .days-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+    <base target="_blank">
+    <base target="_blank">
+</head>
+
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="header-top">
+                <div class="admin-badge locked" id="adminBadge" onclick="toggleAdminModal()">
+                    <span id="adminIcon">🔒</span>
+                    <span id="adminStatus">Admin Locked</span>
+                </div>
+                <button class="toggle-btn" id="darkModeToggle" onclick="toggleDarkMode()">
+                    <span id="darkModeIcon">🌙</span>
+                    <span id="darkModeText">Dark Mode</span>
+                </button>
+            </div>
+            <div class="logo-container">
+                <img src="data:image/jpeg;base64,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"
+                    alt="NSM Logo" class="logo-img">
+            </div>
+            <h1>📋 NSM Meeting Attendance Register</h1>
+            <p>Each meeting day has its own separate attendance list</p>
+        </header>
+
+        <!-- Day Selector -->
+        <div class="card">
+            <h2>📅 Select Meeting Day</h2>
+            <div class="day-selector">
+                <label for="meetingDate">Meeting Date:</label>
+                <input type="date" id="meetingDate">
+                <div class="current-day-badge" id="currentDayBadge">
+                    <span>📆</span>
+                    <span id="currentDayText">Today</span>
+                </div>
+            </div>
+            <div class="section-title">Saved Meeting Days</div>
+            <div class="days-grid" id="daysGrid">
+                <!-- Day cards injected here -->
+            </div>
+        </div>
+
+        <!-- Registration Form -->
+        <div class="card">
+            <h2 id="formTitle">Register New Attendee</h2>
+            <form id="attendanceForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="fullName">Full Name *</label>
+                        <input type="text" id="fullName" name="fullName" placeholder="Enter full name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="phoneNumber">Phone Number *</label>
+                        <input type="tel" id="phoneNumber" name="phoneNumber" placeholder="+234 80 1234 5678" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="meetingTime">Meeting Time *</label>
+                        <input type="time" id="meetingTime" name="meetingTime" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="notes">Notes (Optional)</label>
+                        <input type="text" id="notes" name="notes" placeholder="Any additional info...">
+                    </div>
+                </div>
+                <button type="submit" class="btn-submit"><span>➕ Add Attendee</span></button>
+            </form>
+        </div>
+
+        <!-- Statistics -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <span class="stat-number" id="totalAttendees">0</span>
+                <span class="stat-label">Today's Attendees</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" id="uniqueMembers">0</span>
+                <span class="stat-label">Unique Members</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" id="totalDays">0</span>
+                <span class="stat-label">Total Meeting Days</span>
+            </div>
+        </div>
+
+        <!-- Search & Filter -->
+        <div class="card">
+            <div class="filter-row">
+                <input type="text" id="searchInput" placeholder="🔍 Search by name or phone...">
+                <button id="clearFilter" class="btn-clear">Clear Filter</button>
+            </div>
+        </div>
+
+        <!-- Attendance Table -->
+        <div class="card">
+            <div class="table-header">
+                <h2 id="tableTitle">Attendance Records</h2>
+                <div class="export-buttons">
+                    <button id="exportCSV" class="btn-export">📄 Export CSV</button>
+                    <button id="exportPDF" class="btn-export">📑 Export PDF</button>
+                    <button id="exportEmail" class="btn-export">📧 Email Export</button>
+                </div>
+            </div>
+            <div class="table-wrapper">
+                <table id="attendanceTable">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Full Name</th>
+                            <th>Phone Number</th>
+                            <th>Meeting Time</th>
+                            <th>Notes</th>
+                            <th>Registered At</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+            <div id="emptyState" class="empty-state">
+                <p>No attendance records for this day yet. Add your first attendee above!</p>
+            </div>
+            <div class="lock-hint" id="lockHint">🔒 Click "Admin Locked" above to unlock editing & deletion</div>
+        </div>
+
+        <footer class="footer">
+            <p>NSM Meeting Attendance Register © 2026 | Powered by NSM Media</p>
+        </footer>
+    </div>
+
+    <!-- Admin Login Modal -->
+    <div class="modal-overlay" id="adminModal">
+        <div class="modal">
+            <h3>🔐 Admin Authentication</h3>
+            <p>Enter the admin password to unlock editing and deletion features.</p>
+            <input type="password" class="modal-input" id="adminPassword" placeholder="Enter admin password">
+            <div class="modal-btns">
+                <button class="modal-btn modal-btn-primary" onclick="verifyAdmin()">Unlock</button>
+                <button class="modal-btn modal-btn-secondary" onclick="closeAdminModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Day Confirmation Modal -->
+    <div class="modal-overlay" id="deleteDayModal">
+        <div class="modal">
+            <h3>🗑️ Delete Meeting Day</h3>
+            <p id="deleteDayText">Are you sure you want to delete all records for this day?</p>
+            <div class="modal-btns">
+                <button class="modal-btn modal-btn-danger" onclick="confirmDeleteDay()">Delete</button>
+                <button class="modal-btn modal-btn-secondary" onclick="closeDeleteDayModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Email Export Modal -->
+    <div class="modal-overlay" id="emailModal">
+        <div class="modal">
+            <h3>📧 Email Export</h3>
+            <p>Send the attendance records to an email address.</p>
+            <div class="form-group" style="margin-bottom:12px">
+                <label style="font-size:0.85rem;color:var(--text-secondary)">Recipient Email</label>
+                <input type="email" class="modal-input" id="emailRecipient" placeholder="recipient@example.com"
+                    style="margin-bottom:0">
+            </div>
+            <div class="form-group" style="margin-bottom:12px">
+                <label style="font-size:0.85rem;color:var(--text-secondary)">Subject</label>
+                <input type="text" class="modal-input" id="emailSubject" placeholder="NSM Meeting Attendance Report"
+                    style="margin-bottom:0">
+            </div>
+            <div class="form-group" style="margin-bottom:16px">
+                <label style="font-size:0.85rem;color:var(--text-secondary)">Format</label>
+                <select class="modal-input" id="emailFormat" style="margin-bottom:0">
+                    <option value="html">HTML Table (in email body)</option>
+                    <option value="csv">CSV Data (in email body)</option>
+                    <option value="both">Both HTML + CSV</option>
+                </select>
+            </div>
+            <div class="modal-btns">
+                <button class="modal-btn modal-btn-primary" onclick="sendEmailExport()">Open Email Client</button>
+                <button class="modal-btn modal-btn-secondary" onclick="closeEmailModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== CONFIGURATION ====================
+        const ADMIN_PASSWORD = "nsmadmin2026";
+        const STORAGE_KEY = "nsm_daily_attendance";
+
+        // ==================== STATE ====================
+        let allDays = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+        let currentDate = localStorage.getItem("nsm_current_date") || getTodayString();
+        let isAdmin = JSON.parse(localStorage.getItem("nsm_isAdmin")) || false;
+        let editingId = null;
+        let darkMode = JSON.parse(localStorage.getItem("nsm_darkMode")) || false;
+        let dayToDelete = null;
+
+        // ==================== DOM ====================
+        const form = document.getElementById("attendanceForm");
+        const meetingDateInput = document.getElementById("meetingDate");
+        const tableBody = document.getElementById("tableBody");
+        const emptyState = document.getElementById("emptyState");
+        const searchInput = document.getElementById("searchInput");
+        const clearFilterBtn = document.getElementById("clearFilter");
+        const exportCSVBtn = document.getElementById("exportCSV");
+        const exportPDFBtn = document.getElementById("exportPDF");
+        const exportEmailBtn = document.getElementById("exportEmail");
+        const adminBadge = document.getElementById("adminBadge");
+        const adminStatus = document.getElementById("adminStatus");
+        const adminIcon = document.getElementById("adminIcon");
+        const adminModal = document.getElementById("adminModal");
+        const emailModal = document.getElementById("emailModal");
+        const deleteDayModal = document.getElementById("deleteDayModal");
+        const lockHint = document.getElementById("lockHint");
+        const daysGrid = document.getElementById("daysGrid");
+        const currentDayText = document.getElementById("currentDayText");
+        const formTitle = document.getElementById("formTitle");
+        const tableTitle = document.getElementById("tableTitle");
+
+        const totalAttendeesEl = document.getElementById("totalAttendees");
+        const uniqueMembersEl = document.getElementById("uniqueMembers");
+        const totalDaysEl = document.getElementById("totalDays");
+
+        // ==================== HELPERS ====================
+        function getTodayString() {
+            var d = new Date();
+            var y = d.getFullYear();
+            var m = String(d.getMonth() + 1).padStart(2, "0");
+            var day = String(d.getDate()).padStart(2, "0");
+            return y + "-" + m + "-" + day;
+        }
+
+        function formatDisplayDate(dateStr) {
+            if (!dateStr) return "Unknown";
+            var parts = dateStr.split("-");
+            var date = new Date(parts[0], parts[1] - 1, parts[2]);
+            var today = getTodayString();
+            if (dateStr === today) return "Today";
+            var yesterday = new Date();
+            yesterday.setDate(yesterday.getDate() - 1);
+            var yStr = yesterday.getFullYear() + "-" + String(yesterday.getMonth() + 1).padStart(2, "0") + "-" + String(yesterday.getDate()).padStart(2, "0");
+            if (dateStr === yStr) return "Yesterday";
+            return date.toLocaleDateString("en-NG", { weekday: "long", month: "short", day: "numeric", year: "numeric" });
+        }
+
+        function getAttendeesForDate(dateStr) {
+            return allDays[dateStr] || [];
+        }
+
+        function saveDay(dateStr, attendees) {
+            if (attendees.length === 0) {
+                delete allDays[dateStr];
+            } else {
+                allDays[dateStr] = attendees;
+            }
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(allDays));
+        }
+
+        function getAllUniqueMembers() {
+            var phones = new Set();
+            Object.values(allDays).forEach(function (dayAttendees) {
+                dayAttendees.forEach(function (a) { phones.add(a.phoneNumber); });
+            });
+            return phones.size;
+        }
+
+        // ==================== INIT ====================
+        meetingDateInput.value = currentDate;
+        if (darkMode) {
+            document.documentElement.setAttribute("data-theme", "dark");
+            document.getElementById("darkModeIcon").textContent = "☀️";
+            document.getElementById("darkModeText").textContent = "Light Mode";
+        }
+        updateAdminUI();
+        renderDaysGrid();
+        updateUIForDate();
+
+        // ==================== DATE CHANGE ====================
+        meetingDateInput.addEventListener("change", function () {
+            currentDate = this.value;
+            if (!currentDate) currentDate = getTodayString();
+            localStorage.setItem("nsm_current_date", currentDate);
+            editingId = null;
+            renderDaysGrid();
+            updateUIForDate();
+        });
+
+        function updateUIForDate() {
+            currentDayText.textContent = formatDisplayDate(currentDate);
+            formTitle.textContent = "Register New Attendee — " + formatDisplayDate(currentDate);
+            tableTitle.textContent = "Attendance Records — " + formatDisplayDate(currentDate);
+            renderTable();
+            updateStats();
+        }
+
+        // ==================== DAYS GRID ====================
+        function renderDaysGrid() {
+            daysGrid.innerHTML = "";
+            var dates = Object.keys(allDays).sort().reverse();
+            if (dates.length === 0) {
+                daysGrid.innerHTML = '<div style="color:var(--empty-text);font-size:0.9rem;padding:10px;">No saved meeting days yet. Select a date and add attendees!</div>';
+                return;
+            }
+            dates.forEach(function (dateStr) {
+                var count = allDays[dateStr].length;
+                var card = document.createElement("div");
+                card.className = "day-card" + (dateStr === currentDate ? " active" : "");
+                card.onclick = function (e) {
+                    if (e.target.classList.contains("day-delete-btn")) return;
+                    switchToDate(dateStr);
+                };
+                card.innerHTML =
+                    '<div class="day-date">' + formatDisplayDate(dateStr) + '</div>' +
+                    '<div class="day-count">' + count + ' attendee' + (count !== 1 ? 's' : '') + '</div>' +
+                    (isAdmin ? '<div class="day-delete"><span class="day-delete-btn" onclick="promptDeleteDay(\'' + dateStr + '\')" style="cursor:pointer;text-decoration:underline;">Delete Day</span></div>' : '');
+                daysGrid.appendChild(card);
+            });
+        }
+
+        function switchToDate(dateStr) {
+            currentDate = dateStr;
+            meetingDateInput.value = dateStr;
+            localStorage.setItem("nsm_current_date", currentDate);
+            editingId = null;
+            renderDaysGrid();
+            updateUIForDate();
+            showNotification("Switched to " + formatDisplayDate(dateStr) + " 📅");
+        }
+
+        function promptDeleteDay(dateStr) {
+            if (!isAdmin) { showNotification("Admin access required! 🔒", "warning"); return; }
+            dayToDelete = dateStr;
+            document.getElementById("deleteDayText").textContent = "Delete all " + allDays[dateStr].length + " record(s) for " + formatDisplayDate(dateStr) + "?";
+            deleteDayModal.classList.add("show");
+        }
+
+        function confirmDeleteDay() {
+            if (dayToDelete && allDays[dayToDelete]) {
+                delete allDays[dayToDelete];
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(allDays));
+                if (currentDate === dayToDelete) {
+                    currentDate = getTodayString();
+                    meetingDateInput.value = currentDate;
+                    localStorage.setItem("nsm_current_date", currentDate);
+                }
+                dayToDelete = null;
+                closeDeleteDayModal();
+                renderDaysGrid();
+                updateUIForDate();
+                showNotification("Meeting day deleted! 🗑️");
+            }
+        }
+
+        function closeDeleteDayModal() { deleteDayModal.classList.remove("show"); dayToDelete = null; }
+
+        // ==================== DARK MODE ====================
+        function toggleDarkMode() {
+            darkMode = !darkMode;
+            localStorage.setItem("nsm_darkMode", JSON.stringify(darkMode));
+            if (darkMode) {
+                document.documentElement.setAttribute("data-theme", "dark");
+                document.getElementById("darkModeIcon").textContent = "☀️";
+                document.getElementById("darkModeText").textContent = "Light Mode";
+            } else {
+                document.documentElement.removeAttribute("data-theme");
+                document.getElementById("darkModeIcon").textContent = "🌙";
+                document.getElementById("darkModeText").textContent = "Dark Mode";
+            }
+        }
+
+        // ==================== ADMIN ====================
+        function updateAdminUI() {
+            if (isAdmin) {
+                adminBadge.classList.remove("locked");
+                adminBadge.classList.add("unlocked");
+                adminIcon.textContent = "🔓";
+                adminStatus.textContent = "Admin Unlocked";
+                lockHint.style.display = "none";
+            } else {
+                adminBadge.classList.remove("unlocked");
+                adminBadge.classList.add("locked");
+                adminIcon.textContent = "🔒";
+                adminStatus.textContent = "Admin Locked";
+                lockHint.style.display = "block";
+            }
+            renderDaysGrid();
+            renderTable();
+        }
+
+        function toggleAdminModal() {
+            if (isAdmin) {
+                if (confirm("Lock admin access? You will need to enter the password again.")) {
+                    isAdmin = false;
+                    localStorage.setItem("nsm_isAdmin", JSON.stringify(false));
+                    updateAdminUI();
+                    showNotification("Admin access locked. 🔒");
+                }
+            } else {
+                adminModal.classList.add("show");
+                document.getElementById("adminPassword").value = "";
+                setTimeout(function () { document.getElementById("adminPassword").focus(); }, 100);
+            }
+        }
+
+        function closeAdminModal() { adminModal.classList.remove("show"); }
+
+        function verifyAdmin() {
+            var input = document.getElementById("adminPassword").value;
+            if (input === ADMIN_PASSWORD) {
+                isAdmin = true;
+                localStorage.setItem("nsm_isAdmin", JSON.stringify(true));
+                closeAdminModal();
+                updateAdminUI();
+                showNotification("Admin access granted! 🔓");
+            } else {
+                showNotification("Incorrect password! ❌", "error");
+                document.getElementById("adminPassword").value = "";
+                document.getElementById("adminPassword").focus();
+            }
+        }
+
+        document.getElementById("adminPassword").addEventListener("keypress", function (e) {
+            if (e.key === "Enter") verifyAdmin();
+        });
+
+        // ==================== EMAIL EXPORT ====================
+        function openEmailModal() {
+            var attendees = getAttendeesForDate(currentDate);
+            if (attendees.length === 0) { showNotification("No data to export!", "warning"); return; }
+            emailModal.classList.add("show");
+            document.getElementById("emailRecipient").value = "";
+            document.getElementById("emailSubject").value = "NSM Attendance — " + formatDisplayDate(currentDate);
+            setTimeout(function () { document.getElementById("emailRecipient").focus(); }, 100);
+        }
+        function closeEmailModal() { emailModal.classList.remove("show"); }
+
+        function sendEmailExport() {
+            var recipient = document.getElementById("emailRecipient").value.trim();
+            var subject = document.getElementById("emailSubject").value.trim() || "NSM Meeting Attendance Report";
+            var format = document.getElementById("emailFormat").value;
+            if (!recipient) { showNotification("Please enter a recipient email!", "warning"); return; }
+            var attendees = getAttendeesForDate(currentDate);
+            var body = "";
+            if (format === "html" || format === "both") {
+                body = "NSM MEETING ATTENDANCE REPORT\n";
+                body += "Date: " + formatDisplayDate(currentDate) + "\n";
+                body += "Generated: " + new Date().toLocaleString() + "\n";
+                body += "Total Records: " + attendees.length + "\n\n";
+                body += "S/N | Full Name | Phone | Time | Notes | Registered\n";
+                body += "---------------------------------------------------\n";
+                attendees.forEach(function (a, i) {
+                    body += (i + 1) + " | " + a.fullName + " | " + a.phoneNumber + " | " + a.meetingTime + " | " + (a.notes || "-") + " | " + formatDateTime(a.registeredAt) + "\n";
+                });
+                body += "\nPowered by Dozzynetenterprise";
+            }
+            if (format === "csv" || format === "both") {
+                body += "\n\n--- CSV DATA ---\n";
+                body += "S/N,Full Name,Phone Number,Meeting Time,Notes,Registered At\n";
+                attendees.forEach(function (a, i) {
+                    body += (i + 1) + ',"' + a.fullName + '","' + a.phoneNumber + '","' + a.meetingTime + '","' + (a.notes || "") + '","' + formatDateTime(a.registeredAt) + '"\n';
+                });
+            }
+            var mailtoLink = "mailto:" + encodeURIComponent(recipient) + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+            window.location.href = mailtoLink;
+            closeEmailModal();
+            showNotification("Email client opened! 📧");
+        }
+        exportEmailBtn.addEventListener("click", openEmailModal);
+
+        // ==================== RENDER TABLE ====================
+        function renderTable(data) {
+            var attendees = getAttendeesForDate(currentDate);
+            data = data || attendees;
+            tableBody.innerHTML = "";
+            if (data.length === 0) { emptyState.classList.add("show"); return; }
+            emptyState.classList.remove("show");
+            data.forEach(function (attendee, index) {
+                var row = document.createElement("tr");
+                row.setAttribute("data-id", attendee.id);
+                if (editingId === attendee.id) {
+                    row.innerHTML =
+                        "<td>" + (index + 1) + "</td>" +
+                        '<td><input type="text" class="edit-input" id="edit-name-' + attendee.id + '" value="' + escapeHtml(attendee.fullName) + '"></td>' +
+                        '<td><input type="tel" class="edit-input" id="edit-phone-' + attendee.id + '" value="' + escapeHtml(attendee.phoneNumber) + '"></td>' +
+                        '<td><input type="time" class="edit-input" id="edit-time-' + attendee.id + '" value="' + attendee.meetingTime + '"></td>' +
+                        '<td><input type="text" class="edit-input" id="edit-notes-' + attendee.id + '" value="' + escapeHtml(attendee.notes || "") + '"></td>' +
+                        "<td>" + formatDateTime(attendee.registeredAt) + "</td>" +
+                        '<td><div class="action-btns"><button class="btn-save" onclick="saveEdit(' + attendee.id + ')">💾 Save</button><button class="btn-cancel" onclick="cancelEdit()">❌ Cancel</button></div></td>';
+                } else {
+                    var actionButtons = isAdmin
+                        ? '<div class="action-btns"><button class="btn-edit" onclick="startEdit(' + attendee.id + ')">✏️ Edit</button><button class="btn-delete" onclick="deleteAttendee(' + attendee.id + ')">🗑️ Delete</button></div>'
+                        : '<span style="color:#999;font-size:0.8rem">🔒 Locked</span>';
+                    row.innerHTML =
+                        "<td>" + (index + 1) + "</td>" +
+                        "<td><strong>" + escapeHtml(attendee.fullName) + "</strong></td>" +
+                        "<td>" + escapeHtml(attendee.phoneNumber) + "</td>" +
+                        "<td>" + formatTime(attendee.meetingTime) + "</td>" +
+                        "<td>" + escapeHtml(attendee.notes || "-") + "</td>" +
+                        "<td>" + formatDateTime(attendee.registeredAt) + "</td>" +
+                        "<td>" + actionButtons + "</td>";
+                }
+                tableBody.appendChild(row);
+            });
+        }
+
+        // ==================== ADD ====================
+        form.addEventListener("submit", function (e) {
+            e.preventDefault();
+            var attendees = getAttendeesForDate(currentDate);
+            var newAttendee = {
+                id: Date.now(),
+                fullName: document.getElementById("fullName").value.trim(),
+                phoneNumber: document.getElementById("phoneNumber").value.trim(),
+                meetingTime: document.getElementById("meetingTime").value,
+                notes: document.getElementById("notes").value.trim(),
+                registeredAt: new Date().toISOString()
+            };
+            attendees.unshift(newAttendee);
+            saveDay(currentDate, attendees);
+            renderDaysGrid();
+            renderTable();
+            updateStats();
+            form.reset();
+            document.getElementById("meetingTime").value = "";
+            showNotification("Attendee registered for " + formatDisplayDate(currentDate) + "! ✅");
+        });
+
+        // ==================== EDIT ====================
+        window.startEdit = function (id) {
+            if (!isAdmin) { showNotification("Admin access required to edit! 🔒", "warning"); return; }
+            editingId = id;
+            renderTable();
+        };
+        window.saveEdit = function (id) {
+            var attendees = getAttendeesForDate(currentDate);
+            var attendee = attendees.find(function (a) { return a.id === id; });
+            if (!attendee) return;
+            var newName = document.getElementById("edit-name-" + id).value.trim();
+            var newPhone = document.getElementById("edit-phone-" + id).value.trim();
+            var newTime = document.getElementById("edit-time-" + id).value;
+            var newNotes = document.getElementById("edit-notes-" + id).value.trim();
+            if (!newName || !newPhone || !newTime) { showNotification("Name, phone and time are required!", "warning"); return; }
+            attendee.fullName = newName;
+            attendee.phoneNumber = newPhone;
+            attendee.meetingTime = newTime;
+            attendee.notes = newNotes;
+            editingId = null;
+            saveDay(currentDate, attendees);
+            renderTable();
+            showNotification("Record updated successfully! ✅");
+        };
+        window.cancelEdit = function () { editingId = null; renderTable(); };
+
+        // ==================== DELETE ====================
+        window.deleteAttendee = function (id) {
+            if (!isAdmin) { showNotification("Admin access required to delete! 🔒", "warning"); return; }
+            if (confirm("Are you sure you want to delete this record?")) {
+                var attendees = getAttendeesForDate(currentDate);
+                attendees = attendees.filter(function (a) { return a.id !== id; });
+                saveDay(currentDate, attendees);
+                renderDaysGrid();
+                renderTable();
+                updateStats();
+                showNotification("Record deleted! 🗑️");
+            }
+        };
+
+        // ==================== SEARCH & FILTER ====================
+        searchInput.addEventListener("input", filterData);
+        function filterData() {
+            var search = searchInput.value.toLowerCase();
+            var attendees = getAttendeesForDate(currentDate);
+            var filtered = attendees.filter(function (attendee) {
+                return attendee.fullName.toLowerCase().indexOf(search) !== -1 || attendee.phoneNumber.indexOf(search) !== -1;
+            });
+            renderTable(filtered);
+        }
+        clearFilterBtn.addEventListener("click", function () {
+            searchInput.value = "";
+            renderTable();
+        });
+
+        // ==================== STATS ====================
+        function updateStats() {
+            var attendees = getAttendeesForDate(currentDate);
+            totalAttendeesEl.textContent = attendees.length;
+            uniqueMembersEl.textContent = getAllUniqueMembers();
+            totalDaysEl.textContent = Object.keys(allDays).length;
+        }
+
+        // ==================== EXPORT CSV ====================
+        exportCSVBtn.addEventListener("click", function () {
+            var attendees = getAttendeesForDate(currentDate);
+            if (attendees.length === 0) { alert("No data to export!"); return; }
+            var csv = "S/N,Full Name,Phone Number,Meeting Time,Notes,Registered At\n";
+            attendees.forEach(function (a, i) {
+                csv += (i + 1) + ',"' + a.fullName + '","' + a.phoneNumber + '","' + a.meetingTime + '","' + (a.notes || "") + '","' + formatDateTime(a.registeredAt) + '"\n';
+            });
+            downloadFile(csv, "nsm-attendance-" + currentDate + ".csv", "text/csv");
+            showNotification("CSV exported for " + formatDisplayDate(currentDate) + "! 📄");
+        });
+
+        // ==================== EXPORT PDF ====================
+        exportPDFBtn.addEventListener("click", function () {
+            var attendees = getAttendeesForDate(currentDate);
+            if (attendees.length === 0) { alert("No data to export!"); return; }
+            var rowsHtml = "";
+            attendees.forEach(function (a, i) {
+                rowsHtml += "<tr><td>" + (i + 1) + "</td><td>" + escapeHtml(a.fullName) + "</td><td>" + escapeHtml(a.phoneNumber) + "</td><td>" + formatTime(a.meetingTime) + "</td><td>" + escapeHtml(a.notes || "-") + "</td></tr>";
+            });
+            var printWindow = window.open("", "_blank");
+            printWindow.document.write(
+                '<html><head><title>NSM Attendance — ' + formatDisplayDate(currentDate) + '</title>' +
+                '<style>body{font-family:Arial,sans-serif;padding:40px}h1{color:#E65100;text-align:center}' +
+                '.logo{text-align:center;margin-bottom:20px}.logo img{width:80px;height:80px;border-radius:12px}' +
+                'table{width:100%;border-collapse:collapse;margin-top:20px}' +
+                'th,td{padding:12px;text-align:left;border:1px solid #ddd}' +
+                'th{background:#E65100;color:white}tr:nth-child(even){background:#f9f9f9}' +
+                '.footer{text-align:center;margin-top:30px;color:#666;font-size:0.9rem}</style></head>' +
+                '<body><div class="logo"><img src="data:image/jpeg;base64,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"></div>' +
+                '<h1>📋 NSM Meeting Attendance</h1>' +
+                '<p style="text-align:center"><strong>Date:</strong> ' + formatDisplayDate(currentDate) + '</p>' +
+                '<p style="text-align:center"><strong>Generated:</strong> ' + new Date().toLocaleString() + '</p>' +
+                '<p style="text-align:center"><strong>Total Records:</strong> ' + attendees.length + '</p>' +
+                '<table><thead><tr><th>#</th><th>Full Name</th><th>Phone Number</th><th>Meeting Time</th><th>Notes</th></tr></thead>' +
+                '<tbody>' + rowsHtml + '</tbody></table>' +
+                '<div class="footer"><p>NSM Meeting Attendance Register © 2026 | Powered by Dozzynetenterprise</p></div>' +
+                '</body></html>'
+            );
+            printWindow.document.close();
+            printWindow.print();
+            showNotification("PDF ready to print! 📑");
+        });
+
+        // ==================== FORMAT HELPERS ====================
+        function formatTime(timeStr) {
+            if (!timeStr) return "-";
+            var parts = timeStr.split(":");
+            var date = new Date();
+            date.setHours(parts[0], parts[1]);
+            return date.toLocaleTimeString("en-NG", { hour: "2-digit", minute: "2-digit", hour12: true });
+        }
+        function formatDateTime(isoString) {
+            var date = new Date(isoString);
+            return date.toLocaleString("en-NG", { month: "short", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: true });
+        }
+        function escapeHtml(text) {
+            var div = document.createElement("div");
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        function downloadFile(content, filename, type) {
+            var blob = new Blob([content], { type: type });
+            var url = URL.createObjectURL(blob);
+            var link = document.createElement("a");
+            link.href = url;
+            link.download = filename;
+            link.click();
+            URL.revokeObjectURL(url);
+        }
+        function showNotification(message, type) {
+            type = type || "success";
+            var notif = document.createElement("div");
+            notif.className = "notification " + type;
+            notif.textContent = message;
+            document.body.appendChild(notif);
+            setTimeout(function () {
+                notif.style.opacity = "0";
+                notif.style.transition = "opacity 0.3s";
+                setTimeout(function () { notif.remove(); }, 300);
+            }, 3000);
+        }
+    </script>
+</body>
+
+</html>
